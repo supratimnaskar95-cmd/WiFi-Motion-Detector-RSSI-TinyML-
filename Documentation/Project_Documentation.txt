@@ -1,0 +1,310 @@
+WIFI RSSI BASED HUMAN MOTION DETECTION USING ESP32 AND TINYML
+================================================================
+
+1. PROJECT TITLE
+-----------------
+Contactless Human Motion Detection using Wi-Fi RSSI and TinyML
+
+
+2. PROJECT OVERVIEW
+-------------------
+This project demonstrates a prototype system for detecting human motion
+using changes in Wi-Fi Received Signal Strength Indicator (RSSI).
+
+The system uses an ESP32 microcontroller to measure the RSSI of a selected
+Wi-Fi network. Changes in the RSSI signal are collected over a sequence of
+samples and converted into statistical features.
+
+These features are then provided to a TinyML model running directly on the
+ESP32. The model predicts whether motion is present or not.
+
+The main purpose of this project is to demonstrate the possibility of
+contactless motion detection without using a dedicated PIR or camera sensor.
+
+
+3. OBJECTIVE
+------------
+The main objectives of this project are:
+
+- To measure Wi-Fi RSSI using an ESP32.
+- To observe RSSI fluctuations caused by movement.
+- To collect RSSI change data.
+- To extract useful statistical features from the collected data.
+- To train a machine learning model using the collected data.
+- To convert the trained model into a format suitable for TinyML.
+- To run the trained model directly on the ESP32.
+- To classify the observed signal pattern as MOTION or NO_MOTION.
+
+
+4. HARDWARE USED
+----------------
+- ESP32 development board
+- Wi-Fi access point / smartphone hotspot
+- USB cable
+- Computer for programming and model development
+- LED/output indicator available on the ESP32 board
+
+
+5. SOFTWARE AND TOOLS
+---------------------
+- Arduino IDE
+- ESP32 Arduino Core
+- Python
+- TensorFlow / TensorFlow Lite
+- TensorFlow Lite Micro
+- Serial Monitor
+
+
+6. BASIC WORKING PRINCIPLE
+--------------------------
+The system works according to the following pipeline:
+
+Wi-Fi Signal
+     |
+     v
+RSSI Measurement by ESP32
+     |
+     v
+RSSI Change Calculation
+     |
+     v
+20-Sample Window
+     |
+     v
+Feature Extraction
+     |
+     v
+TinyML Model
+     |
+     v
+MOTION / NO_MOTION
+
+
+7. RSSI MEASUREMENT
+-------------------
+The ESP32 scans nearby Wi-Fi networks and searches for a predefined
+reference Wi-Fi network.
+
+The RSSI value of the selected network is obtained when the network is
+detected.
+
+The difference between the current RSSI and the previous RSSI is calculated
+as:
+
+Change = |Current RSSI - Previous RSSI|
+
+
+8. DATA WINDOW
+---------------
+The system collects 20 consecutive RSSI change values.
+
+After 20 samples are collected, the system calculates several features from
+the collected data.
+
+After feature extraction and model inference, a new 20-sample window is
+started.
+
+
+9. FEATURE EXTRACTION
+---------------------
+The current prototype uses five input features:
+
+1. Average
+2. Maximum
+3. High Count
+4. Very High Count
+5. Burst Count
+
+
+Average:
+--------
+The average RSSI change across the 20 samples.
+
+
+Maximum:
+--------
+The largest RSSI change observed within the 20-sample window.
+
+
+High Count:
+-----------
+The number of samples where the RSSI change is greater than 3.
+
+
+Very High Count:
+----------------
+The number of samples where the RSSI change is greater than 4.
+
+
+Burst Count:
+------------
+The number of consecutive sample pairs where both RSSI changes are greater
+than 3.
+
+
+10. MACHINE LEARNING MODEL
+--------------------------
+A TinyML model was trained using RSSI-related motion data collected during
+the development of the project.
+
+The Python model-development code is stored in:
+
+RSSI_TinyML.py
+
+The collected dataset is stored in:
+
+Motiondataset.csv
+
+The trained model is converted into a C/C++ header file:
+
+motion_model.h
+
+The ESP32 uses this model for on-device inference.
+
+
+11. MODEL INPUT
+---------------
+The five extracted features are supplied to the TinyML model:
+
+Feature 0 = Average
+Feature 1 = Maximum
+Feature 2 = High Count
+Feature 3 = Very High Count
+Feature 4 = Burst Count
+
+The feature normalization parameters used by the model are also stored with
+the model-related data.
+
+
+12. ESP32 TINYML INFERENCE
+--------------------------
+The trained model is loaded into the ESP32 program using the model stored in
+motion_model.h.
+
+The TensorFlow Lite Micro interpreter allocates memory for the model and
+executes inference directly on the ESP32.
+
+The ESP32 does not need to send the feature data to a cloud server for the
+model prediction.
+
+
+13. OUTPUT
+----------
+After inference, the model produces an output value.
+
+The current prototype uses a threshold-based interpretation of the model
+output:
+
+Output greater than 0.5:
+    MOTION
+
+Output less than or equal to 0.5:
+    NO_MOTION
+
+
+14. CURRENT PROTOTYPE STATUS
+----------------------------
+The system is currently a working prototype.
+
+It successfully demonstrates the complete pipeline:
+
+RSSI measurement
+      ->
+RSSI change calculation
+      ->
+Feature extraction
+      ->
+TinyML inference
+      ->
+Motion classification
+
+
+15. TESTING
+-----------
+The system should be tested under different conditions, including:
+
+- No person moving near the system.
+- A person walking near the system.
+- A person moving at different distances.
+- Different movement speeds.
+- Different environmental conditions.
+
+The testing results should be recorded and compared with the actual
+condition.
+
+
+16. LIMITATIONS
+---------------
+Wi-Fi RSSI is affected by many environmental factors.
+
+Possible sources of variation include:
+
+- Distance between devices.
+- Human movement.
+- Walls and obstacles.
+- Other people moving nearby.
+- Wi-Fi traffic.
+- Multipath propagation.
+- Changes in the surrounding environment.
+- Orientation and position of the ESP32.
+
+Therefore, RSSI-based motion detection may produce occasional false
+detections.
+
+The current project should be considered a prototype rather than a
+production-grade motion detection system.
+
+
+17. FUTURE IMPROVEMENTS
+-----------------------
+Possible future improvements include:
+
+- Collecting a larger dataset.
+- Collecting data in different environments.
+- Increasing the diversity of motion patterns.
+- Performing systematic accuracy evaluation.
+- Generating a confusion matrix.
+- Measuring precision, recall and F1-score.
+- Comparing different machine learning models.
+- Optimizing the TinyML model for ESP32 memory usage.
+- Improving the motion/no-motion decision stability.
+- Testing the system with multiple Wi-Fi reference points.
+- Developing a real-time monitoring interface.
+
+
+18. PROJECT FILE STRUCTURE
+--------------------------
+WiFi_RSSI_TinyML_Motion_Detector
+|
+|-- Arduino_Code
+|   |-- 03_WiFi_Scan.ino
+|   |-- motion_model.h
+|
+|-- Python_Model
+|   |-- RSSI_TinyML.py
+|
+|-- Test_Data
+|   |-- Motiondataset.csv
+|
+|-- Real_Images_and_Videos
+|
+|-- Documentation
+|   |-- Project_Documentation.txt
+|
+|-- README.md
+
+
+19. CONCLUSION
+--------------
+This project demonstrates a practical TinyML application using Wi-Fi RSSI
+signals for contactless human motion detection.
+
+Instead of relying on a dedicated motion sensor or camera, the system
+analyses variations in an existing Wi-Fi signal.
+
+The project also demonstrates the complete TinyML workflow, from data
+collection and feature extraction to model training, model conversion and
+on-device inference using an ESP32.
+
+The current implementation is intended as a prototype and provides a
+foundation for further development and quantitative performance evaluation.

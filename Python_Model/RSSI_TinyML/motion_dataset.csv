@@ -1,0 +1,13 @@
+average_change,max_change,high_change_count,very_high_count,burst_count,label
+1.2,4,1,0,0,NO_MOTION
+0.9,3,0,0,0,NO_MOTION
+0.6,1,0,0,0,NO_MOTION
+6.2,22,14,10,9,MOTION
+6.75,17,14,11,9,MOTION
+4.6,15,10,8,4,MOTION
+1.0,4,1,0,0,NO_MOTION
+0.5,1,0,0,0,NO_MOTION
+0.7,2,0,0,0,NO_MOTION
+2.7,8,7,3,3,MOTION
+2.45,7,6,3,1,MOTION
+3.3,8,7,5,1,MOTION
