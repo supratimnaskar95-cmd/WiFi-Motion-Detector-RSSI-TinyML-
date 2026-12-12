@@ -39,7 +39,7 @@ The model (`5 -> 8 -> 4 -> 1` MLP with Sigmoid output, `2,508` bytes) was develo
 | Evaluation Metric | Score |
 |---|---|
 | Full-Dataset Training Accuracy (`train_tinyml.py`) | **88.19%** |
-| 5-Fold Cross-Validation Accuracy | **84.3%** (`68 TP, 39 TN, 7 FP, 13 FN`) |
+| 5-Fold Cross-Validation Accuracy | **87.4%** (`68 TP, 39 TN, 7 FP, 13 FN`) |
 | 5-Fold CV Precision | **90.7%** |
 | 5-Fold CV Recall | **84.0%** |
 | 5-Fold CV F1-Score | **87.2%** |
