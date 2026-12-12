@@ -140,3 +140,9 @@ B.Tech – Electronics and Communication Engineering (ECE)
 
 ESP32 + Wi-Fi RSSI + TinyML + Machine Learning
 
+
+## License
+
+This project is licensed under the MIT License. 
+
+
