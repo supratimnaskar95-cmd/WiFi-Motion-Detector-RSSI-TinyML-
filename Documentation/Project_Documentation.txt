@@ -294,7 +294,32 @@ WiFi_RSSI_TinyML_Motion_Detector
 |-- README.md
 
 
-19. CONCLUSION
+
+================================================================================
+19. REAL-WORLD DATASET EXPANSION, RETRAINING & HARDWARE OBSERVATIONS (DEC 2026)
+================================================================================
+- Dataset Expanded: Combined 12 baseline windows with 115 newly collected real
+  ESP32 RSSI windows (Total: 127 samples -> 81 MOTION, 46 NO_MOTION) in
+  Test_Data/motion_dataset.csv and Python_Model/RSSI_TinyML/motion_dataset.csv.
+- Model Retraining (5 -> 8 -> 4 -> 1 MLP):
+  * Training Accuracy (train_tinyml.py): 88.19%
+  * 5-Fold Cross-Validation Accuracy: 84.3% (Precision: 90.7%, Recall: 84.0%,
+    F1-Score: 87.2%)
+  * Converted TFLite model (motion_model.h, 2508 bytes) deployed to
+    Arduino_Code/03_WiFi_Scan/motion_model.h using Chirale_TensorFlowLite (v2.0.0)
+    on ESP32 Dev Module (esp32 core v3.3.8, 115200 baud).
+- Live Hardware Observations & Limitations:
+1. Two-Device Signal-Path Dependency: Detection works reliably only when
+     movement crosses the direct Wi-Fi zone between the AP/hotspot transmitter
+     and the ESP32 receiver. Movement in other areas of the room outside this
+     link path is not captured.
+2. Subtle Motion Sensitivity: Due to 1 dBm integer RSSI resolution, very minor
+     or slow movements may not trigger MOTION; noticeable movement is required.
+3. Ceiling Fan Interference: An active ceiling fan introduces periodic
+     multipath RF reflections that can occasionally cause false positives.
+
+
+20. CONCLUSION
 --------------
 This project demonstrates a practical TinyML application using Wi-Fi RSSI
 signals for contactless human motion detection.

@@ -28,15 +28,24 @@ The current prototype extracts five features from every 20-sample window:
 | Very High Count | Number of changes greater than 5 |
 | Burst Count | Consecutive RSSI changes greater than 3 |
 
-## Machine Learning
+## Machine Learning & Model Evaluation
 
-The model was developed using Python and trained using collected RSSI motion data.
+The model (`5 -> 8 -> 4 -> 1` MLP with Sigmoid output, `2,508` bytes) was developed in Python and trained on **127 real-world ESP32 RSSI windows** (`81 MOTION`, `46 NO_MOTION`).
 
 - Training, conversion, and testing scripts: `Python_Model/RSSI_TinyML/` (`dataset_builder.py`, `train_tinyml.py`, `convert_model.py`, `test_model.py`)
-- Dataset: `Python_Model/RSSI_TinyML/motion_dataset.csv` and `Test_Data/`
+- Dataset: `Python_Model/RSSI_TinyML/motion_dataset.csv` and `Test_Data/motion_dataset.csv`
 - Embedded TinyML model header: `Arduino_Code/03_WiFi_Scan/motion_model.h`
 
+| Evaluation Metric | Score |
+|---|---|
+| Full-Dataset Training Accuracy (`train_tinyml.py`) | **88.19%** |
+| 5-Fold Cross-Validation Accuracy | **84.3%** (`68 TP, 39 TN, 7 FP, 13 FN`) |
+| 5-Fold CV Precision | **90.7%** |
+| 5-Fold CV Recall | **84.0%** |
+| 5-Fold CV F1-Score | **87.2%** |
+
 This allows the model to perform inference locally on the ESP32 without requiring cloud processing.
+
 
 ## Hardware
 
@@ -49,10 +58,11 @@ This allows the model to perform inference locally on the ESP32 without requirin
 ## Software
 
 - Arduino IDE
-- ESP32 Arduino Core
+- ESP32 Arduino Core (`v3.3.8`)
+- `Chirale_TensorFlowLite` (`v2.0.0`, TensorFlow Lite Micro)
 - Python
 - TensorFlow / TensorFlow Lite
-- TensorFlow Lite Micro
+
 
 ## Project Structure
 
@@ -71,6 +81,7 @@ This allows the model to perform inference locally on the ESP32 without requirin
           motion_model.tflite
           motion_model.h
       Test_Data/
+          motion_dataset.csv
       real Images & videos/
       Documentation/
         Project_Documentation.txt
@@ -89,14 +100,15 @@ The project is currently a working prototype. The complete sensing-to-inference 
 
 ## Limitations
 
-Wi-Fi RSSI can be affected by environmental conditions such as:
-- Human movement and distance
-- Walls and obstacles
-- Other people moving nearby
-- Wi-Fi traffic and multipath propagation
-- Device orientation and surrounding environment changes
+Wi-Fi RSSI can be affected by environmental and physical factors observed during live ESP32 testing:
 
-Because of these factors, occasional false detections can occur. This project is therefore intended as a working prototype rather than a production-grade motion detection system.
+- **Two-device signal-path dependency:** Because detection relies on the Wi-Fi link between two devices (the AP/hotspot transmitter and the ESP32 receiver), motion is captured reliably only when movement occurs in front of or across the direct signal zone between those two devices; movement in other areas outside this link zone is generally not detected.
+- **Subtle motion sensitivity:** Due to `1 dBm` integer RSSI resolution, very slight or slow movements may not trigger `MOTION`; noticeable movement is required.
+- **Ceiling fan interference:** An active ceiling fan in the room causes periodic multipath RF reflections that can occasionally trigger false detections.
+- **General environmental factors:** Distance between devices, walls/obstacles, nearby Wi-Fi traffic, and device orientation changes.
+
+Because of these factors, occasional false detections or missed subtle movements can occur. This project is therefore intended as a working prototype rather than a production-grade motion detection system.
+
 
 ## Future Improvements
 
