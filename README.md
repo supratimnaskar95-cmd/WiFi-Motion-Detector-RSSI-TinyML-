@@ -32,7 +32,7 @@ The current prototype extracts five features from every 20-sample window:
 
 The model (`5 -> 8 -> 4 -> 1` MLP with Sigmoid output, `2,508` bytes) was developed in Python and trained on **127 real-world ESP32 RSSI windows** (`81 MOTION`, `46 NO_MOTION`).
 
-- Training, conversion, and testing scripts: `Python_Model/RSSI_TinyML/` (`dataset_builder.py`, `train_tinyml.py`, `convert_model.py`, `test_model.py`)
+- Training, conversion, and testing scripts: `Python_Model/RSSI_TinyML/` (`dataset_builder.py`, `train_tinyml.py`, `convert_model.py`, `test_model.py`,`evaluate.py` )
 - Dataset: `Python_Model/RSSI_TinyML/motion_dataset.csv` and `Test_Data/motion_dataset.csv`
 - Embedded TinyML model header: `Arduino_Code/03_WiFi_Scan/motion_model.h`
 
@@ -43,6 +43,9 @@ The model (`5 -> 8 -> 4 -> 1` MLP with Sigmoid output, `2,508` bytes) was develo
 | 5-Fold CV Precision | **90.7%** |
 | 5-Fold CV Recall | **84.0%** |
 | 5-Fold CV F1-Score | **87.2%** |
+
+ *Baseline comparison & data collection:* Majority-class baseline is **63.8%** (`always MOTION`), and a single-feature threshold rule (`high_change_count >= 1`) achieves **86.6%** in-sample accuracy. The 115 new real-world windows were collected indoors across controlled `MOTION` and `NO_MOTION` sessions using a smartphone hotspot and ESP32.
+
 
 This allows the model to perform inference locally on the ESP32 without requiring cloud processing.
 
@@ -77,15 +80,22 @@ This allows the model to perform inference locally on the ESP32 without requirin
           train_tinyml.py
           convert_model.py
           test_model.py
+          evaluate.py
           motion_dataset.csv
           motion_model.tflite
           motion_model.h
+          ​train_model.py
+​          feature_max.txt
+​          feature_min.txt
       Test_Data/
           motion_dataset.csv
       real Images & videos/
       Documentation/
         Project_Documentation.txt
       README.md
+
+
+
 
 ## Current Status
 
@@ -113,7 +123,7 @@ Because of these factors, occasional false detections or missed subtle movements
 ## Future Improvements
 
 - Collecting a larger and more diverse dataset across multiple environments
-- Quantitative accuracy evaluation (confusion matrix, precision, recall, F1-score)
+- Tuning decision thresholds and collecting ceiling-fan NO_MOTION samples to reduce false triggers
 - Testing different machine learning models and optimising for ESP32 resources
 - Improving prediction stability and testing multiple Wi-Fi reference points
 
@@ -130,4 +140,3 @@ B.Tech – Electronics and Communication Engineering (ECE)
 
 ESP32 + Wi-Fi RSSI + TinyML + Machine Learning
 
-*Prototype note: The current prototype demonstrates approximately 85% reliable motion classification during informal observation. A formal quantitative accuracy evaluation has not yet been performed.*
